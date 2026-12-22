@@ -1,0 +1,26 @@
+---
+title: "15 à 500 outils : à quel moment une petite IA décroche-t-elle vraiment ?"
+published: false
+description: "Épisode 2 : Si on donne 500 boutons à une petite IA, elle se trompe ; avec un filtre intelligent à 12 choix, elle monte à 100 % pour moins de 25 centimes les 1 000 actions."
+tags: ai, llm, pme, architecture
+cover_image: https://raw.githubusercontent.com/tayier-ai/benchmark-small-llms-facturx-2026/main/episode-2/media/00_cover_devto_34_2_1000x420_fr_v1.png
+---
+
+> ### En clair pour un dirigeant PME (sans jargon)
+> **Si on donne 500 boutons à une petite IA, elle se trompe et coûte cher ; si un filtre intelligent ne lui montre que les 12 bons boutons, elle monte à 100 % de réussite pour moins de 25 centimes les 1 000 actions.**
+
+Dans l'**Épisode 1**, nous avons vérifié que les petits modèles d'IA produisent des factures électroniques conformes pour une fraction de centime. Dans cet **Épisode 2**, nous testons la montée en charge de **15 à 500 outils** sur **8 petits modèles d'IA**, et les **2 faiblesses réelles** que ce test nous a forcés à corriger.
+
+## Quel modèle installer dans votre entreprise ?
+
+| Profil d'entreprise | Modèle recommandé | Fiabilité sur 500 outils filtrés | Coût pour 1 000 actions | Vitesse moyenne |
+| :--- | :--- | :---: | :---: | :---: |
+| **Stabilité 100 % partout** (`15` à `500` outils) | **`google/gemini-3.5-flash-lite`** | **`100,0 %`** (`10/10`) | **`$0.24`** (`< 0,25 €`) | **~1 seconde** |
+| **Le moins cher à 100 % avec filtre** | **`openai/gpt-5.4-nano`** | **`100,0 %`** (`10/10`) | **`$0.15`** (`< 0,15 €`) | **~1,1 seconde** |
+| **Souveraineté Europe `[RGPD UE]`** | **Duo `Mistral 5 Flash` + `Mistral 5 Nano`** | **`5/5` Factur-X** · **`80 %`** routé | **`$0.06` – `$0.13`** | **~1,6 à 2,9 s** |
+
+![Courbe de Survie 15 à 500 outils](https://raw.githubusercontent.com/tayier-ai/benchmark-small-llms-facturx-2026/main/episode-2/media/14_courbe_survie_15_500_outils_v3.png)
+
+![Avant / Après correction des 2 faiblesses](https://raw.githubusercontent.com/tayier-ai/benchmark-small-llms-facturx-2026/main/episode-2/media/16_avant_apres_correctifs_faiblesses_34_2.png)
+
+Retrouvez le tableau complet à 9 colonnes et la note technique ingénieurs dans [article_34_2_fr_v1.md](../../article_34_2_fr_v1.md).

@@ -2,6 +2,21 @@
 
 # Benchmark Terrain Multi-Outils (`v3`) — Small LLMs for SME Factur-X E-Invoicing
 
+---
+
+## Épisode 2 (Nouveau) — 15 à 500 outils : où décrochent les petits LLM ? (Avant / Après)
+
+![Épisode 2 — 15 à 500 outils](episode-2/media/00_cover_devto_34_2_1000x420_fr_v1.png)
+
+- 🇫🇷 **[Lire l'Épisode 2 complet (Français)](episode-2/article_34_2_fr_v1.md)**
+- 🇬🇧 **[Read Episode 2 (English)](episode-2/article_34_2_en_v1.md)**
+- 📊 **Courbe de Survie & Avant/Après :** [`14_courbe_survie_15_500_outils_v3.png`](episode-2/media/14_courbe_survie_15_500_outils_v3.png) · [`16_avant_apres_correctifs_faiblesses_34_2.png`](episode-2/media/16_avant_apres_correctifs_faiblesses_34_2.png)
+- 📦 **Kits DEV.to & LinkedIn :** [`episode-2/kits_publication_canaux_v1/`](episode-2/kits_publication_canaux_v1/)
+
+---
+
+## Épisode 1 — Benchmark Factur-X EN 16931 (`v3`, 7 modèles × 4 niveaux)
+
 - 🇫🇷 **[Lire l'article complet (Français)](article_benchmark_terrain_fr_v3.md)**
 - 🇬🇧 **[Read full benchmark article (English)](article_benchmark_terrain_en_v3.md)**
 
