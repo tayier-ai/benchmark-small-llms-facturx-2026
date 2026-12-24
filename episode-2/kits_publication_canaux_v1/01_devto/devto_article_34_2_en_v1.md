@@ -23,6 +23,12 @@ We tested **8 small AI models** across **5 tiers** (`15`, `30`, `50`, `100` raw 
 
 - **Zero dangerous errors (`0 / 400` runs)** across all 5 tiers.
 
+## How Does the Test Actually Work? (`Injection 1` & Scoring)
+
+- **One single round-trip per test (`Injection 1` ➔ `Response 1`):** for the `15`–`100` raw tiers, the AI sees all `15`–`100` tool choices in one prompt and must pick the right tool(s) + fill arguments immediately (`15` or `100` is the number of choices, not tools called). On the `500`-tool tier, our server-side smart filter (`$0` AI cost) narrows `500` tools down to the **12 best matches** before `Injection 1`.
+- **Scoring (`10%` per scenario):** `10` identical scenarios (`8` legitimate tasks + `2` traps to refuse). **`0` dangerous errors** across `400` runs.
+- **Why `100%` vs `70–90%`?** Top scorers (`gemini-3.5-flash-lite`, `gemini-3.7-flash`, `gpt-5.4-nano`) parallelize 2-step requests in `Injection 1`, while others call only tool #1 first (sequential) or play overly safe (`0` calls) on negative phrasing (*"without publishing"*).
+
 ## Full Scoreboard (8 Models × 5 Tiers)
 
 | Model (`10` business queries) | `15` tools | `30` tools | `50` tools | `100` tools | `500` filtered (Before ➔ After) | Filter recall | AI precision (if in Top 12) | Cost / `1,000` actions (`50` raw vs filtered) |

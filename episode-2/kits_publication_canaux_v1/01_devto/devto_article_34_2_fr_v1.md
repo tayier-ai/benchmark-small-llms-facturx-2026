@@ -19,6 +19,12 @@ Dans l'**Épisode 1**, nous avons vérifié que les petits modèles d'IA produis
 | **Le moins cher à 100 % avec filtre** | **`openai/gpt-5.4-nano`** | **`100,0 %`** (`10/10`) | **`$0.15`** (`< 0,15 €`) | **~1,1 seconde** |
 | **Souveraineté Europe `[RGPD UE]`** | **Duo `Mistral 5 Flash` + `Mistral 5 Nano`** | **`5/5` Factur-X** · **`80 %`** routé | **`$0.06` – `$0.13`** | **~1,6 à 2,9 s** |
 
+## Comment se déroule exactement le test ? (`Injection 1` & Calcul du %)
+
+- **Un seul aller-retour (`Injection 1` ➔ `Réponse 1`) :** aux paliers `15`–`100`, l'IA reçoit les `15`–`100` choix en une fois et doit choisir le bon outil + ses arguments immédiatement (`15` ou `100` est le nombre de choix présentés, pas le nombre d'outils appelés). Au palier `500`, le filtre intelligent côté serveur (`0` coût IA) réduit d'abord les `500` choix aux **12 plus pertinents** avant l'`Injection 1`.
+- **Calcul du score (`10 %` par scénario) :** `10` scénarios identiques (`8` demandes légitimes + `2` pièges à refuser). **`0` erreur dangereuse** sur `400` tests.
+- **Pourquoi `100 %` vs `70–90 %` ?** Les modèles à `100 %` (`gemini-3.5-flash-lite`, `gemini-3.7-flash`, `gpt-5.4-nano`) appellent 2 outils d'un coup dès l'`Injection 1`, alors que d'autres procèdent étape par étape (1er outil d'abord) ou refusent par prudence sur les consignes négatives (*« sans publier »*).
+
 ![Courbe de Survie 15 à 500 outils](https://raw.githubusercontent.com/tayier-ai/benchmark-small-llms-facturx-2026/main/episode-2/media/14_courbe_survie_15_500_outils_v3.png)
 
 ![Avant / Après correction des 2 faiblesses](https://raw.githubusercontent.com/tayier-ai/benchmark-small-llms-facturx-2026/main/episode-2/media/16_avant_apres_correctifs_faiblesses_34_2.png)
