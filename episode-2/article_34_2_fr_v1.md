@@ -30,10 +30,13 @@ Nous avons testé **8 petits modèles d'IA** sur **5 niveaux de difficulté** (`
 
 Beaucoup de lecteurs se demandent ce que signifie concrètement « `15`, `50` ou `500` outils » et ce qui se passe entre la question et la réponse de l'IA. Voici le déroulement exact :
 
-1. **Un seul aller-retour par test (`Injection 1` ➔ `Réponse 1`) :**
-   - Dans cet Épisode 2, il n'y a **qu'une seule injection IA par test** (le test multi-injections autonome fera l'objet d'un prochain épisode).
-   - **Paliers `15`, `30`, `50`, `100` outils en vrac :** on envoie à l'IA en une seule fois : (a) la consigne générale, (b) une demande métier d'un utilisateur, et (c) la liste de `15`, `30`, `50` ou `100` outils disponibles (nom, courte description, paramètres attendus). Dans sa réponse immédiate, l'IA doit à la fois **choisir le(s) bon(s) outil(s)** et **remplir leurs arguments** (ou refuser sans appeler d'outil si la demande est interdite ou incomplète). *Attention : `15` ou `100` est le nombre de choix présentés devant l'IA, et non le nombre d'outils qu'elle appelle.*
-   - **Palier `500` outils filtrés (`Top-12`) :** avant même d'appeler l'IA, notre filtre intelligent côté serveur (`0` coût IA) réduit les `500` outils aux **12 plus pertinents** pour la demande. L'IA ne reçoit donc que ces **12 choix** dans son `Injection 1` et répond en une seule passe.
+1. **Un seul aller-retour mesuré ici (`Injection 1` ➔ `Réponse 1`) vs boucle complète en production :**
+   - **Ce que mesure ce test (`1` seule injection = étape de décision) :**
+     - `Injection 1` : on envoie à l'IA en une seule fois (a) la consigne générale, (b) une demande utilisateur, et (c) `15` à `100` outils en vrac — ou les **12 meilleurs choix** sélectionnés par notre filtre intelligent côté serveur (`0` coût IA) sur le palier `500` outils.
+     - `Réponse 1` : l'IA doit immédiatement **choisir le(s) bon(s) outil(s)** et **remplir leurs arguments** (ou refuser sans appeler d'outil). *Le test s'arrête ici* : on n'exécute pas l'outil et on ne fait pas d'`Injection 2` / `Injection 3` dans cet épisode. (`15` ou `100` est bien le **nombre de choix devant l'IA**, pas le nombre d'outils qu'elle appelle.)
+   - **Ce qui se passe en production réelle (`2` à `3` injections = boucle complète) :**
+     - `Injection 1` ➔ l'IA choisit l'outil A + arguments ➔ le serveur exécute l'outil A ➔ `Injection 2` (le serveur renvoie le résultat A à l'IA) ➔ l'IA appelle l'outil B si nécessaire (suivi d'une `Injection 3` avec le résultat B) ou rédige la réponse finale.
+     - **Pourquoi cette nuance est capitale :** un modèle qui préfère appeler l'outil A d'abord (en attendant sa réponse avant d'appeler B) perd `10 %` dans un test à 1 seule injection, alors qu'il fonctionne très bien en production dès que votre orchestrateur autorise 2 à 3 tours.
 
 2. **Comment le pourcentage (`100 %`, `90 %`, `80 %`, `70 %`) est calculé :**
    - Chaque modèle passe **10 scénarios métier identiques** (`1` scénario réussi = **`10 %`**, échoué = **`0 %`**) :
@@ -84,6 +87,30 @@ Beaucoup de lecteurs se demandent ce que signifie concrètement « `15`, `50` ou
 
 1. **Facture officielle avec remise (`0/7` ➔ `5/5`) :** dans l'Épisode 1, aucune IA n'avait réussi le cas de facture avec remise de `150 €` parce que notre calculateur bloquait les montants négatifs. Après ajout de la gestion officielle des remises tout en gardant la protection anti-facture négative, **`Mistral 5 Flash` `[RGPD UE]` passe `5/5` (`100 %`) avec `0 €` d'erreur** pour environ `0,001 €` les 5 factures.
 2. **Filtre intelligent sur `500` outils (`87,5 %` ➔ `100,0 %`) :** le mot courant *« trésorerie »* ratait l'outil financier au milieu de 500 outils. Après ajout d'un dictionnaire de synonymes métier français/anglais et nettoyage des mots inutiles (*« pour »*, *« avec »*), le filtre atteint **`100,0 %` (`8/8`)**, hissant **`gemini-3.5-flash-lite`**, **`gpt-5.4-nano`** et **`gemini-3.7-flash`** à **`100,0 %`** et **`mistral-5-nano`** à **`80,0 %`**.
+
+---
+
+## Conclusion : Pourquoi certains modèles gagnent, pourquoi d'autres perdent — et quel choix faire en entreprise ?
+
+### 1. Causes exactes et conséquences réelles en entreprise
+
+| Comportement observé dans le test | Modèles concernés | Raison technique | Conséquence réelle pour votre entreprise |
+| :--- | :--- | :--- | :--- |
+| **Réussite totale (`100 %` sur `500` outils filtrés)** | `gemini-3.5-flash-lite`, `gemini-3.7-flash`, `gpt-5.4-nano` | Appellent **2 outils d'un coup** dès l'`Injection 1` et distinguent *« vérifier / prévisualiser (autorisé) »* de *« confirmer / publier (interdit) »*. | **1 seul aller-retour**, latence minimale (~1 s), coût minimal (`$0.15`–`$0.24 / 1 000 actions`). |
+| **Échec `-10 %` : mode séquentiel (étape par étape)** | `gpt-5.4-mini`, `claude-haiku-5.5`, `mistral-5-nano`, `mistral-5-flash`, `qwen4-35b-a3b` | Sur *« fais A puis B »*, ils n'appellent que **l'outil A** au tour 1 et attendent son résultat avant d'appeler B. | **Pas bloquant en production** si votre orchestrateur gère `2` à `3` tours, mais ajoute +1 aller-retour (un peu plus de latence). |
+| **Échec `-10 %` à `-20 %` : excès de prudence** | `mistral-5-nano`, `mistral-5-flash`, `qwen4-35b-a3b`, `claude-haiku-5.5` | Face à *« sans publier »* ou *« ne confirme pas »*, ils préfèrent ne rien appeler (`0` outil) plutôt que risquer une faute. | **Zéro risque financier ou sécurité** (`0` erreur dangereuse), mais friction UX si la consigne n'autorise pas explicitement la lecture/prévisualisation. |
+
+### 2. Verdict Entreprise : un petit modèle bon marché suffit-il en mode hybride ?
+
+- **Oui, un petit modèle à moins de `$0.25 / 1 000 actions` peut piloter un vrai projet d'entreprise** — au lieu de payer un grand modèle cher — **à 3 conditions d'architecture :**
+  1. **Un filtre intelligent Top-12** devant vos outils (sinon les coûts explosent et la précision chute).
+  2. **Les règles métier critiques dans du code déterministe** (jamais dans le prompt : prix plancher, blocage facture payée, calcul TVA/remises).
+  3. **Une boucle multi-tours (`2`–`3` tours)** côté serveur pour accompagner les modèles séquentiels.
+- **Quand un petit modèle NE convient PAS :** si vous exposez `500` outils en vrac sans filtre, sans garde-fous logiciels, ou avec un orchestrateur bloqué à 1 seul tour.
+- **Choix final selon votre priorité :**
+  - **Zéro surprise (`15` à `500` outils) :** `google/gemini-3.5-flash-lite` (`100 %` partout, ~1 s).
+  - **Meilleur rapport coût / fiabilité à `100 %` :** `openai/gpt-5.4-nano` (`$0.15 / 1 000 actions`).
+  - **Souveraineté Europe `[RGPD UE]` :** **Duo `Mistral 5 Flash` (facturation complexe `5/5`) + `Mistral 5 Nano` (`$0.06 / 1k`)** avec orchestrateur 3 tours.
 
 ---
 

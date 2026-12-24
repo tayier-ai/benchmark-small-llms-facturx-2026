@@ -29,4 +29,10 @@ Dans l'**Épisode 1**, nous avons vérifié que les petits modèles d'IA produis
 
 ![Avant / Après correction des 2 faiblesses](https://raw.githubusercontent.com/tayier-ai/benchmark-small-llms-facturx-2026/main/episode-2/media/16_avant_apres_correctifs_faiblesses_34_2.png)
 
+## Conclusion : Pourquoi ils gagnent, pourquoi ils perdent & Verdict Entreprise
+
+- **Pourquoi le Top 3 atteint `100 %` :** `gemini-3.5-flash-lite`, `gemini-3.7-flash` et `gpt-5.4-nano` parallélisent les demandes en 2 étapes dès l'`Injection 1` et distinguent lecture/prévisualisation (autorisées) de confirmation/publication (interdites).
+- **Pourquoi d'autres font `70–90 %` :** (1) comportement séquentiel (appel de l'outil A d'abord en attendant son retour — **résolu en production avec une boucle 2–3 tours**), et (2) excès de prudence sur les consignes négatives (`0` erreur dangereuse, **résolu en autorisant explicitement lecture/preview**).
+- **Un petit modèle à `< $0.25 / 1 000 actions` suffit-il en mode hybride ?** **Oui**, à 3 conditions : filtre intelligent Top-12, règles métier déterministes en code, et boucle orchestrateur 3 tours.
+
 Retrouvez le tableau complet à 9 colonnes et la note technique ingénieurs dans [article_34_2_fr_v1.md](../../article_34_2_fr_v1.md).

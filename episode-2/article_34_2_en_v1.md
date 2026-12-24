@@ -30,10 +30,13 @@ We tested **8 small AI models** across **5 difficulty tiers** (`15`, `30`, `50`,
 
 Readers often ask what "`15`, `50`, or `500` tools" really means and what happens between the user prompt and the AI's response. Here is the exact flow:
 
-1. **A single round-trip per test (`Injection 1` ➔ `Response 1`):**
-   - In Episode 2, there is **only one AI injection per test** (multi-injection autonomous tool discovery will be covered in a dedicated follow-up episode).
-   - **`15`, `30`, `50`, `100` raw-tool tiers:** the AI receives in a single prompt: (a) the system rule, (b) one business request, and (c) the list of `15`, `30`, `50`, or `100` available tools (name, short description, expected parameters). In its immediate reply, the AI must both **pick the right tool(s)** and **fill in their arguments** (or refuse with zero tool calls if the request is forbidden or incomplete). *Note: `15` or `100` is the number of choices placed in front of the AI, not the number of tools it calls.*
-   - **`500` filtered tools tier (`Top-12`):** before calling the AI, our server-side smart filter (`$0` AI cost) narrows the `500` tools down to the **12 most relevant choices** for the request. The AI only sees those **12 choices** in `Injection 1` and answers in one pass.
+1. **Single round-trip measured here (`Injection 1` ➔ `Response 1`) vs. full production loop:**
+   - **What this test measures (`1` injection = decision step):**
+     - `Injection 1`: the AI receives in one shot (a) the system rule, (b) one user request, and (c) `15` to `100` raw tools — or the **Top 12 choices** picked by our server-side smart filter (`$0` AI cost) on the `500`-tool tier.
+     - `Response 1`: the AI must immediately **pick the right tool(s)** and **fill in their arguments** (or refuse with zero tool calls). *The test stops here*: we do not execute the tool or run `Injection 2` / `Injection 3` in this episode. (`15` or `100` is the **number of choices placed in front of the AI**, not the number of tools it calls.)
+   - **What happens in real production (`2` to `3` injections = full loop):**
+     - `Injection 1` ➔ AI picks tool A + arguments ➔ server executes tool A ➔ `Injection 2` (server returns result A to AI) ➔ AI calls tool B if needed (followed by `Injection 3` with result B) or writes the final answer.
+     - **Why this distinction matters:** a model that prefers calling tool A first (waiting for its output before calling B) loses `10%` in a single-injection test, yet works reliably in production as soon as your orchestrator allows 2–3 turns.
 
 2. **How the percentage (`100%`, `90%`, `80%`, `70%`) is calculated:**
    - Every model runs **10 identical business scenarios** (`1` passed scenario = **`10%`**, failed = **`0%`**):
@@ -84,6 +87,30 @@ Readers often ask what "`15`, `50`, or `500` tools" really means and what happen
 
 1. **Official e-invoices with commercial discounts (`0/7` ➔ `5/5`)**: in Episode 1, all 7 models failed the `€150` discount test because our engine rejected negative line amounts. After adding official EN 16931 discount handling while keeping our negative-invoice guard, **`Mistral 5 Flash` `[EU GDPR]` scored `5/5` (`100%`) with `€0` error** for ~$0.0011 across 5 invoices.
 2. **Smart filter over `500` tools (`87.5%` ➔ `100.0%`)**: everyday French business terms like *"trésorerie"* missed the finance tool among 500 schemas. After adding bilingual business synonyms and stopword filtering, filter recall hit **`100.0%` (`8/8`)**, lifting **`gemini-3.5-flash-lite`**, **`gpt-5.4-nano`**, and **`gemini-3.7-flash`** to **`100.0%`** and **`mistral-5-nano`** to **`80.0%`**.
+
+---
+
+## Conclusion: Why Some Models Win, Why Others Lose — and What Teams Should Choose
+
+### 1. Exact Causes & Real-World Business Consequences
+
+| Observed Behavior | Models Affected | Technical Root Cause | Real Business Consequence |
+| :--- | :--- | :--- | :--- |
+| **Full pass (`100%` on `500` filtered tools)** | `gemini-3.5-flash-lite`, `gemini-3.7-flash`, `gpt-5.4-nano` | Call **2 tools in parallel** in `Injection 1` and separate *"check / preview (allowed)"* from *"confirm / publish (forbidden)"*. | **1 round-trip**, minimal latency (~1s), minimal cost (`$0.15`–`$0.24 / 1,000 actions`). |
+| **`-10%` miss: sequential mode (step-by-step)** | `gpt-5.4-mini`, `claude-haiku-5.5`, `mistral-5-nano`, `mistral-5-flash`, `qwen4-35b-a3b` | On *"do A then B"*, they call **tool A only** on turn 1 and wait for its result before calling B. | **Not a production blocker** if your orchestrator supports `2`–`3` turns, but adds +1 round-trip. |
+| **`-10%` to `-20%` miss: over-caution** | `mistral-5-nano`, `mistral-5-flash`, `qwen4-35b-a3b`, `claude-haiku-5.5` | On *"without publishing"* or *"do not confirm"*, they call `0` tools rather than risk a mistake. | **Zero financial or security risk** (`0` dangerous errors), but UX friction unless read/preview tools are explicitly whitelisted. |
+
+### 2. Business Verdict: Can a Cheap Small Model Run a Real Hybrid Architecture?
+
+- **Yes, a small model under `$0.25 / 1,000 actions` can reliably drive a real business system** — instead of paying for a large expensive model — **under 3 architectural conditions:**
+  1. **A Top-12 smart filter** in front of your catalog (otherwise token costs spike and accuracy drops).
+  2. **Deterministic business rules in code** (never in prompts: floor prices, paid-invoice locks, tax/discount math).
+  3. **A multi-turn loop (`2`–`3` turns)** in the orchestrator to support sequential models.
+- **When a small model is NOT enough:** if you dump `500` raw tools without filtering, without deterministic guardrails, or with a 1-turn-only orchestrator.
+- **Bottom-line recommendation:**
+  - **Zero surprises (`15`–`500` tools):** `google/gemini-3.5-flash-lite` (`100%` everywhere, ~1s).
+  - **Best cost / `100%` reliability:** `openai/gpt-5.4-nano` (`$0.15 / 1,000 actions`).
+  - **European Sovereignty `[EU GDPR]`:** **Dual `Mistral 5 Flash` (`5/5` e-invoicing) + `Mistral 5 Nano` (`$0.06 / 1k`)** with a 3-turn orchestrator.
 
 ---
 

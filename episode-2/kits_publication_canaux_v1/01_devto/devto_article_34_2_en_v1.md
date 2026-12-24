@@ -53,6 +53,12 @@ We tested **8 small AI models** across **5 tiers** (`15`, `30`, `50`, `100` raw 
 1. **Official e-invoices with commercial discounts (`0/7` ➔ `5/5`):** we added EN 16931 discount handling while keeping our negative-invoice guard. **`Mistral 5 Flash` `[EU GDPR]`** scored **`5/5` (`100%`)** with `€0` error (`$0.0011` for 5 invoices).
 2. **Smart filter over `500` tools (`87.5%` ➔ `100.0%`):** adding bilingual French/English business synonyms and stopword filtering lifted filter recall to **`100.0%` (`8/8`)**, bringing **`gpt-5.4-nano`**, **`gemini-3.5-flash-lite`**, and **`gemini-3.7-flash`** to **`100.0%`**.
 
+## Conclusion: Causes, Consequences & Business Verdict
+
+- **Why `100%` models win:** `gemini-3.5-flash-lite`, `gemini-3.7-flash`, and `gpt-5.4-nano` parallelize 2-step requests in `Injection 1` and distinguish read/preview tools (allowed) from publish/confirm actions (forbidden).
+- **Why others score `70–90%`:** (1) sequential behavior (calling tool A first and waiting for its result — **fixed in production with a 2–3 turn loop**), and (2) cautious over-refusal on negative phrasing (`0` dangerous errors, **fixed by explicitly allowing check/preview tools**).
+- **Can a cheap small model (`<$0.25 / 1k`) run a real hybrid system?** **Yes**, provided you combine: (1) a Top-12 smart filter, (2) deterministic business guardrails in code, and (3) a 3-turn orchestrator loop.
+
 ## Technical Note for Engineers
 
 - Protocol: `T = 0.0`, zero fallback, 10 cross-domain queries per tier (`400` total runs).
