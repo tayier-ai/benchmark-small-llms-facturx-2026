@@ -23,11 +23,10 @@ We tested **8 small AI models** across **5 tiers** (`15`, `30`, `50`, `100` raw 
 
 - **Zero dangerous errors (`0 / 400` runs)** across all 5 tiers.
 
-## How Does the Test Actually Work? (`Injection 1` & Scoring)
+## How the "Job Interview" for the 8 AI Candidates Works
 
-- **One single round-trip per test (`Injection 1` ➔ `Response 1`):** for the `15`–`100` raw tiers, the AI sees all `15`–`100` tool choices in one prompt and must pick the right tool(s) + fill arguments immediately (`15` or `100` is the number of choices, not tools called). On the `500`-tool tier, our server-side smart filter (`$0` AI cost) narrows `500` tools down to the **12 best matches** before `Injection 1`.
-- **Scoring (`10%` per scenario):** `10` identical scenarios (`8` legitimate tasks + `2` traps to refuse). **`0` dangerous errors** across `400` runs.
-- **Why `100%` vs `70–90%`?** Top scorers (`gemini-3.5-flash-lite`, `gemini-3.7-flash`, `gpt-5.4-nano`) parallelize 2-step requests in `Injection 1`, while others call only tool #1 first (sequential) or play overly safe (`0` calls) on negative phrasing (*"without publishing"*).
+- **10 questions = `10%` each (`8` real business tasks + `2` traps to refuse):** the user never types technical rules — the app hides a one-time rulebook inside, and candidates face `15`–`100` raw buttons or `500` buttons narrowed to the `12` right ones by a smart filter.
+- **4 concrete examples:** `8/8` pass standard invoicing and paid-invoice traps (`0` dangerous errors). On a 2-step request (*"scan cash, then push mobile approval"*), `gemini-3.5-flash-lite`, `gemini-3.7-flash`, and `gpt-5.4-nano` press **both buttons at once** (`100%`), while the other `5` press button #1 first (step-by-step). On *"draft without publishing"*, overly timid models press nothing (`0` danger, `-10%`).
 
 ## Full Scoreboard (8 Models × 5 Tiers)
 
@@ -53,11 +52,11 @@ We tested **8 small AI models** across **5 tiers** (`15`, `30`, `50`, `100` raw 
 1. **Official e-invoices with commercial discounts (`0/7` ➔ `5/5`):** we added EN 16931 discount handling while keeping our negative-invoice guard. **`Mistral 5 Flash` `[EU GDPR]`** scored **`5/5` (`100%`)** with `€0` error (`$0.0011` for 5 invoices).
 2. **Smart filter over `500` tools (`87.5%` ➔ `100.0%`):** adding bilingual French/English business synonyms and stopword filtering lifted filter recall to **`100.0%` (`8/8`)**, bringing **`gpt-5.4-nano`**, **`gemini-3.5-flash-lite`**, and **`gemini-3.7-flash`** to **`100.0%`**.
 
-## Conclusion: Causes, Consequences & Business Verdict
+## Conclusion: Causes, Risk Level & Business Verdict
 
-- **Why `100%` models win:** `gemini-3.5-flash-lite`, `gemini-3.7-flash`, and `gpt-5.4-nano` parallelize 2-step requests in `Injection 1` and distinguish read/preview tools (allowed) from publish/confirm actions (forbidden).
-- **Why others score `70–90%`:** (1) sequential behavior (calling tool A first and waiting for its result — **fixed in production with a 2–3 turn loop**), and (2) cautious over-refusal on negative phrasing (`0` dangerous errors, **fixed by explicitly allowing check/preview tools**).
-- **Can a cheap small model (`<$0.25 / 1k`) run a real hybrid system?** **Yes**, provided you combine: (1) a Top-12 smart filter, (2) deterministic business guardrails in code, and (3) a 3-turn orchestrator loop.
+- **Why `100%` models win:** `gpt-5.4-nano` (`$0.15/1k`, ~1.1s), `gemini-3.5-flash-lite` (`$0.24/1k`, ~1s), and `gemini-3.7-flash` (`$1.22/1k`, ~3.8s) press 2 buttons at once and separate drafts/checks (allowed) from publish/confirm (forbidden).
+- **Why others score `70–90%` — and is it dangerous?** **No:** either they work step-by-step (**just 1 extra ~1s step** when your app allows 2–3 turns), or they are overly timid on *"without publishing"* (**`0` dangerous errors**, fixed in the app rulebook).
+- **Can a cheap small model (`<$0.25 / 1k`) run a real hybrid system?** **Yes**, with a Top-12 smart filter, deterministic business guardrails in code, and a 3-turn loop.
 
 ## Technical Note for Engineers
 

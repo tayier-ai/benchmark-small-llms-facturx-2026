@@ -1,4 +1,4 @@
-# LinkedIn Post EN — Episode 2 (Ready to publish)
+# LinkedIn Post EN — Episode 2 (Job-Interview Framing — Ready to publish)
 
 **Recommended visuals to attach:**
 1. `media/16_avant_apres_correctifs_faiblesses_34_2.png`
@@ -8,29 +8,28 @@
 
 **Post text:**
 
-Yesterday we shared our e-invoicing benchmark on small AI models.
-Today: **when does a small AI break when your business connects 15, 30, 50, 100, or 500 tools?**
+I put **8 small AIs through a job interview** in front of **`500` business buttons**.
+Here is who passed, who hesitated — and why **none made a dangerous mistake**.
 
-In plain English: **give a small AI 500 buttons at once and it gets confused and expensive; add a smart filter that shows only the 12 right buttons and accuracy jumps to 100% for under $0.25 per 1,000 actions.**
+In plain English: **give a small AI 500 buttons at once and it gets confused and expensive; add a smart filter showing only the 12 right buttons and accuracy hits 100% for under $0.25 per 1,000 actions.**
 
-And the best part of testing **8 small models** was **the 2 weaknesses in our own system** it forced us to fix:
+The exam had **10 real questions** (`1` right answer = `10%`): `8` business tasks + `2` traps (like chasing an already-paid invoice).
 
-1️⃣ **Official e-invoices with commercial discounts: `0/7` ➔ `5/5` (`100%`)**
-Our engine originally blocked negative lines. After adding official discount support, **`Mistral 5 Flash` `[EU GDPR]`** scored **`5/5`** with **`€0` error** (~$0.0011 for 5 invoices).
+**The verdict across 8 candidates:**
+✅ **`0` dangerous errors across `400` runs** (all 8 refused every trap!).
+✅ **`GPT-5.4 Nano` (`100%`, `$0.15 / 1k`, ~`1.1s`)** and **`Gemini 3.5 Flash-Lite` (`100%`, `$0.24 / 1k`, ~`1s`)** handle 2-step requests in one shot.
+✅ **`Mistral 5 Flash` `[EU GDPR]` (`5/5` e-invoicing with discounts, `€0` error)** + **`Mistral 5 Nano` (`80%` filtered, `$0.06 / 1k`)**.
 
-2️⃣ **Smart filter over `500` tools: `87.5%` ➔ `100.0%`**
-Everyday business terms like *"trésorerie"* missed the finance tool among 500 choices. After adding business synonyms:
-✅ **Filter recall: `100.0%` (`8/8`)**
-✅ **`GPT-5.4 Nano`: `100.0%`** (`$0.15 / 1,000 actions`, ~`1.1s`)
-✅ **`Gemini 3.5 Flash-Lite`: `100.0%`** (`$0.24 / 1,000 actions`, ~`1.0s`)
-✅ **`Mistral 5 Nano` `[EU GDPR]`: `80.0%`** (`$0.06 / 1,000 actions`)
-✅ **`0` dangerous errors** across `400` runs.
+**Why did others score `70–90%`? Is it dangerous?**
+No: either they work **step-by-step** (just 1 extra ~1s turn in production), or they are **overly timid** when told *"without publishing"* (skipping even the draft — zero financial risk).
 
-👉 Full Episode 2 report & Before/After charts in the **first comment**.
+Best part: the test broke **2 weaknesses in our own system** (official discounts `0/7 ➔ 5/5`, *"trésorerie"* filter `87.5% ➔ 100%`), which we fixed and re-measured.
+
+👉 Full 4 real Q&A examples and Before/After charts in the **first comment**.
 
 #AI #LLM #EnterpriseAI #EInvoicing #SoftwareArchitecture #Benchmark
 
 ---
 
 **First comment:**
-Full Episode 2 report (plain-English SMB guide + "Which model should you pick?" + Before/After charts): https://github.com/tayier-ai/benchmark-small-llms-facturx-2026/tree/main/episode-2
+Full Episode 2 report (the 8-AI job interview, 4 real Q&A examples, "Which model should you pick?", and Before/After charts): https://github.com/tayier-ai/benchmark-small-llms-facturx-2026/tree/main/episode-2
